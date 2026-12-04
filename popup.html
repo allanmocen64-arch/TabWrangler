@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <div class="logo-area">
+        <div class="logo-icon">W</div>
+        <h1>TabWrangler</h1>
+      </div>
+      <span id="tabCount" class="badge">0</span>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="duplicates">Duplicates</button>
+      <button class="tab-btn" data-tab="sessions">Sessions</button>
+      <button class="tab-btn" data-tab="group">Groups</button>
+      <button class="tab-btn" data-tab="snooze">Snooze</button>
+    </nav>
+
+    <main>
+      <!-- Duplicates panel -->
+      <section id="duplicates" class="panel active">
+        <div class="row">
+          <button id="findDupes" class="btn primary">
+            Scan for duplicates
+          </button>
+          <button id="closeDupes" class="btn danger" disabled>
+            Close them
+          </button>
+        </div>
+        <ul id="dupeList" class="list"></ul>
+        <p id="dupeEmpty" class="empty">No duplicates found.</p>
+      </section>
+
+      <!-- Sessions panel -->
+      <section id="sessions" class="panel">
+        <div class="row input-group">
+          <input
+            id="sessionName"
+            type="text"
+            placeholder="Name this workspace..."
+          />
+          <button id="saveSession" class="btn primary icon-btn" title="Save">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"
+              ></path>
+              <polyline points="17 21 17 13 7 13 7 21"></polyline>
+              <polyline points="7 3 7 8 15 8"></polyline>
+            </svg>
+          </button>
+        </div>
+        <ul id="sessionList" class="list"></ul>
+        <p id="sessionEmpty" class="empty">No saved sessions.</p>
+      </section>
+
+      <!-- Group panel -->
+      <section id="group" class="panel">
+        <p class="hint">
+          Organize your window by grouping tabs from the same domain together.
+        </p>
+        <button id="groupTabs" class="btn primary full-width">
+          Group tabs by domain
+        </button>
+        <p id="groupStatus" class="status"></p>
+      </section>
+
+      <!-- Snooze panel -->
+      <section id="snooze" class="panel">
+        <p class="hint">Put the current tab to sleep and wake it up later.</p>
+        <div class="row">
+          <select id="snoozeMinutes">
+            <option value="1">1 minute</option>
+            <option value="5">5 minutes</option>
+            <option value="30">30 minutes</option>
+            <option value="60">1 hour</option>
+            <option value="1440">1 day</option>
+          </select>
+          <button id="snoozeTab" class="btn primary full-width">
+            Snooze Tab
+          </button>
+        </div>
+        <ul id="snoozeList" class="list"></ul>
+        <p id="snoozeEmpty" class="empty">Nothing snoozed.</p>
+      </section>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

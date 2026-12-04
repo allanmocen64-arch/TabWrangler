@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "TabWrangler",
+  "version": "1.0.0",
+  "description": "Find duplicate tabs, save sessions, group tabs by domain, and snooze tabs.",
+  "permissions": ["tabs", "tabGroups", "storage", "alarms"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "TabWrangler"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icons/icons8-t-16.png",
+    "48": "icons/icons8-t-48.png",
+    "128": "icons/icon128.png"
+  }
+}
