@@ -292,6 +292,12 @@ select:focus {
   font-weight: 600;
 }
 
+.saved-groups-help {
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
 .saved-group {
   display: block;
   padding: 12px;

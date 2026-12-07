@@ -246,6 +246,28 @@ async function setSavedGroups(groups) {
   await chrome.storage.local.set({ [SAVED_GROUPS_KEY]: groups });
 }
 
+async function closeSavedGroupTabs(group) {
+  const status = $("#savedGroupStatus");
+  const urls = new Set(group.tabs.map((item) => item.url));
+  const openTabs = await chrome.tabs.query({});
+  const tabIds = openTabs
+    .filter((tab) => tab.url && urls.has(tab.url))
+    .map((tab) => tab.id);
+
+  if (tabIds.length === 0) {
+    status.textContent = `No open tabs found for "${group.name}".`;
+    return;
+  }
+
+  try {
+    await chrome.tabs.remove(tabIds);
+    status.textContent = `Closed ${tabIds.length} open tab(s) matching "${group.name}". The group is still saved.`;
+  } catch (error) {
+    console.error("Failed to close saved group tabs", error);
+    status.textContent = `Could not close tabs from "${group.name}": ${error.message}`;
+  }
+}
+
 async function createSavedGroup(event) {
   event.preventDefault();
   const name = $("#savedGroupName").value.trim();
@@ -351,6 +373,9 @@ async function renderSavedGroups() {
         select.value = group.id;
         await saveCurrentTabToGroup();
       }),
+      createSavedGroupButton("Close tabs", "ghost", () =>
+        closeSavedGroupTabs(group),
+      ),
       createSavedGroupButton("Delete", "danger", async () => {
         const currentGroups = await getSavedGroups();
         await setSavedGroups(
