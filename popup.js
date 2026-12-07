@@ -232,6 +232,171 @@ async function groupTabs() {
       : "No domains with 2+ tabs found.";
 }
 
+// ========== SAVED TAB GROUPS ==========
+const SAVED_GROUPS_KEY = "savedTabGroups";
+$("#savedGroupForm").addEventListener("submit", createSavedGroup);
+$("#saveCurrentTab").addEventListener("click", saveCurrentTabToGroup);
+
+async function getSavedGroups() {
+  const data = await chrome.storage.local.get(SAVED_GROUPS_KEY);
+  return data[SAVED_GROUPS_KEY] || [];
+}
+
+async function setSavedGroups(groups) {
+  await chrome.storage.local.set({ [SAVED_GROUPS_KEY]: groups });
+}
+
+async function createSavedGroup(event) {
+  event.preventDefault();
+  const name = $("#savedGroupName").value.trim();
+  if (!name) {
+    $("#savedGroupStatus").textContent = "Enter a name for this group.";
+    return;
+  }
+
+  const groups = await getSavedGroups();
+  const group = { id: crypto.randomUUID(), name, tabs: [] };
+  groups.unshift(group);
+  await setSavedGroups(groups);
+  $("#savedGroupName").value = "";
+  $("#savedGroupStatus").textContent = `Created "${name}".`;
+  await renderSavedGroups();
+  $("#savedGroupSelect").value = group.id;
+}
+
+async function saveCurrentTabToGroup() {
+  const groupId = $("#savedGroupSelect").value;
+  const status = $("#savedGroupStatus");
+  if (!groupId) {
+    status.textContent = "Create or choose a saved group first.";
+    return;
+  }
+
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!tab || !tab.url || !isScriptable(tab.url)) {
+    status.textContent = "This tab cannot be saved.";
+    return;
+  }
+
+  const groups = await getSavedGroups();
+  const group = groups.find((item) => item.id === groupId);
+  if (!group) {
+    status.textContent = "That saved group no longer exists.";
+    await renderSavedGroups();
+    return;
+  }
+  if (group.tabs.some((item) => item.url === tab.url)) {
+    status.textContent = "This tab is already in that group.";
+    return;
+  }
+
+  group.tabs.push({ url: tab.url, title: tab.title || tab.url });
+  await setSavedGroups(groups);
+  status.textContent = `Saved tab to "${group.name}".`;
+  await renderSavedGroups();
+}
+
+function createSavedGroupButton(label, className, onClick) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = `btn small ${className}`;
+  button.textContent = label;
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+async function renderSavedGroups() {
+  const groups = await getSavedGroups();
+  const select = $("#savedGroupSelect");
+  const selectedGroupId = select.value;
+  select.replaceChildren(new Option("Choose a group...", ""));
+  groups.forEach((group) => {
+    select.add(new Option(group.name, group.id));
+  });
+  if (groups.some((group) => group.id === selectedGroupId)) {
+    select.value = selectedGroupId;
+  }
+
+  const list = $("#savedGroupList");
+  list.replaceChildren();
+  $("#savedGroupEmpty").style.display = groups.length ? "none" : "block";
+
+  groups.forEach((group) => {
+    const groupItem = document.createElement("li");
+    groupItem.className = "saved-group";
+
+    const heading = document.createElement("div");
+    heading.className = "saved-group-heading";
+    const title = document.createElement("span");
+    title.className = "title";
+    title.textContent = `${group.name} (${group.tabs.length})`;
+    heading.append(title);
+
+    const actions = document.createElement("span");
+    actions.className = "actions";
+    const openAll = createSavedGroupButton(
+      "Open all",
+      "primary",
+      async () => {
+        const currentGroups = await getSavedGroups();
+        const currentGroup = currentGroups.find((item) => item.id === group.id);
+        const urls = currentGroup?.tabs.map((item) => item.url) || [];
+        if (urls.length) await chrome.windows.create({ url: urls });
+      },
+    );
+    openAll.disabled = group.tabs.length === 0;
+    actions.append(
+      openAll,
+      createSavedGroupButton("Add current", "ghost", async () => {
+        select.value = group.id;
+        await saveCurrentTabToGroup();
+      }),
+      createSavedGroupButton("Delete", "danger", async () => {
+        const currentGroups = await getSavedGroups();
+        await setSavedGroups(
+          currentGroups.filter((item) => item.id !== group.id),
+        );
+        if (select.value === group.id) select.value = "";
+        await renderSavedGroups();
+      }),
+    );
+    heading.append(actions);
+    groupItem.append(heading);
+
+    const tabsList = document.createElement("ul");
+    tabsList.className = "list saved-group-tabs";
+    group.tabs.forEach((savedTab, index) => {
+      const tabItem = document.createElement("li");
+      tabItem.className = "saved-tab-row";
+      const tabTitle = document.createElement("span");
+      tabTitle.className = "title";
+      tabTitle.textContent = savedTab.title || savedTab.url;
+      tabTitle.title = savedTab.url;
+      const tabActions = document.createElement("span");
+      tabActions.className = "actions";
+      tabActions.append(
+        createSavedGroupButton("Open", "primary", () =>
+          chrome.tabs.create({ url: savedTab.url }),
+        ),
+        createSavedGroupButton("Remove", "danger", async () => {
+          const currentGroups = await getSavedGroups();
+          const currentGroup = currentGroups.find(
+            (item) => item.id === group.id,
+          );
+          if (!currentGroup) return;
+          currentGroup.tabs.splice(index, 1);
+          await setSavedGroups(currentGroups);
+          await renderSavedGroups();
+        }),
+      );
+      tabItem.append(tabTitle, tabActions);
+      tabsList.append(tabItem);
+    });
+    groupItem.append(tabsList);
+    list.append(groupItem);
+  });
+}
+
 // ========== SNOOZE ==========
 const SNOOZE_KEY = "snoozed";
 $("#snoozeTab").addEventListener("click", snoozeCurrentTab);
@@ -319,5 +484,6 @@ async function renderSnoozed() {
 (async function init() {
   await refreshTabCount();
   await renderSessions();
+  await renderSavedGroups();
   await renderSnoozed();
 })();

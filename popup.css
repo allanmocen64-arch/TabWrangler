@@ -131,6 +131,10 @@ main {
   gap: 8px;
   margin-bottom: 12px;
 }
+.input-group input,
+.input-group select {
+  min-width: 0;
+}
 .full-width {
   width: 100%;
 }
@@ -280,4 +284,37 @@ select:focus {
   font-style: normal;
   font-weight: 500;
   padding: 10px 0 0 0;
+}
+
+.section-title {
+  margin: 20px 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.saved-group {
+  display: block;
+}
+
+.saved-group-heading,
+.saved-tab-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.saved-group-heading .title,
+.saved-tab-row .title {
+  min-width: 0;
+}
+
+.saved-group-tabs {
+  max-height: 160px;
+  margin-top: 8px;
+}
+
+.saved-group-tabs li {
+  padding: 7px 8px;
+  background: rgba(15, 23, 42, 0.45);
 }

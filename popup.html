@@ -69,6 +69,28 @@
           Group tabs by domain
         </button>
         <p id="groupStatus" class="status"></p>
+
+        <h2 class="section-title">Saved tab groups</h2>
+        <form id="savedGroupForm" class="row input-group">
+          <input
+            id="savedGroupName"
+            type="text"
+            placeholder="Name a saved group..."
+            aria-label="Saved group name"
+          />
+          <button type="submit" class="btn primary">Create</button>
+        </form>
+        <div class="row input-group">
+          <select id="savedGroupSelect" aria-label="Choose a saved group">
+            <option value="">Choose a group...</option>
+          </select>
+          <button id="saveCurrentTab" class="btn primary" type="button">
+            Save current tab
+          </button>
+        </div>
+        <p id="savedGroupStatus" class="status" role="status"></p>
+        <ul id="savedGroupList" class="list"></ul>
+        <p id="savedGroupEmpty" class="empty">No saved tab groups yet.</p>
       </section>
 
       <section id="snooze" class="panel">
