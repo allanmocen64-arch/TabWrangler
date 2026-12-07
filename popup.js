@@ -363,35 +363,55 @@ async function renderSavedGroups() {
     heading.append(actions);
     groupItem.append(heading);
 
+    const tabsHeading = document.createElement("p");
+    tabsHeading.className = "saved-tabs-heading";
+    tabsHeading.textContent = `Tabs saved in this group (${group.tabs.length})`;
+    groupItem.append(tabsHeading);
+
     const tabsList = document.createElement("ul");
     tabsList.className = "list saved-group-tabs";
-    group.tabs.forEach((savedTab, index) => {
+    tabsList.setAttribute("aria-label", `Tabs saved in ${group.name}`);
+    group.tabs.forEach((savedTab) => {
       const tabItem = document.createElement("li");
       tabItem.className = "saved-tab-row";
+      const tabInfo = document.createElement("span");
+      tabInfo.className = "saved-tab-info";
       const tabTitle = document.createElement("span");
       tabTitle.className = "title";
       tabTitle.textContent = savedTab.title || savedTab.url;
       tabTitle.title = savedTab.url;
+      const tabUrl = document.createElement("span");
+      tabUrl.className = "saved-tab-url";
+      tabUrl.textContent = savedTab.url;
+      tabInfo.append(tabTitle, tabUrl);
       const tabActions = document.createElement("span");
       tabActions.className = "actions";
       tabActions.append(
         createSavedGroupButton("Open", "primary", () =>
           chrome.tabs.create({ url: savedTab.url }),
         ),
-        createSavedGroupButton("Remove", "danger", async () => {
+        createSavedGroupButton("Delete tab", "danger", async () => {
           const currentGroups = await getSavedGroups();
           const currentGroup = currentGroups.find(
             (item) => item.id === group.id,
           );
           if (!currentGroup) return;
-          currentGroup.tabs.splice(index, 1);
+          currentGroup.tabs = currentGroup.tabs.filter(
+            (item) => item.url !== savedTab.url,
+          );
           await setSavedGroups(currentGroups);
           await renderSavedGroups();
         }),
       );
-      tabItem.append(tabTitle, tabActions);
+      tabItem.append(tabInfo, tabActions);
       tabsList.append(tabItem);
     });
+    if (group.tabs.length === 0) {
+      const emptyTabs = document.createElement("li");
+      emptyTabs.className = "saved-tabs-empty";
+      emptyTabs.textContent = "No tabs saved to this group yet.";
+      tabsList.append(emptyTabs);
+    }
     groupItem.append(tabsList);
     list.append(groupItem);
   });

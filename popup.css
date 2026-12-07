@@ -294,6 +294,7 @@ select:focus {
 
 .saved-group {
   display: block;
+  padding: 12px;
 }
 
 .saved-group-heading,
@@ -310,11 +311,43 @@ select:focus {
 }
 
 .saved-group-tabs {
-  max-height: 160px;
+  max-height: none;
   margin-top: 8px;
+  overflow: visible;
+  padding: 0;
+}
+
+.saved-tabs-heading {
+  margin-top: 12px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.saved-tab-info {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.saved-tab-url {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saved-tabs-empty {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-style: italic;
+  padding: 8px 0;
 }
 
 .saved-group-tabs li {
-  padding: 7px 8px;
+  padding: 8px;
   background: rgba(15, 23, 42, 0.45);
 }
