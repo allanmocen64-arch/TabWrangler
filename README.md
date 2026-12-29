@@ -1,42 +1,81 @@
-ABOUT
+<div align="center">
 
-A sleek, lightweight Chrome extension built to cure your tab hoarding. TabWrangler helps you find duplicates, save workspaces, group tabs natively, and snooze tabs for later—all wrapped in a premium dark-mode UI.
+<img src="icons/icons8-t-60.png" alt="TabWrangler icon" width="60">
 
-FEATURES
+# TabWrangler
 
-· Duplicate Killer: Instantly scan your window for duplicate tabs and close them with one click.
-· Workspace Sessions: Save all your currently open tabs as a named session (e.g., "Research," "Gaming," "Work") and restore them later in a new window.
-· Auto-Grouping: Clean up your tab bar instantly by grouping tabs from the same domain into native Chrome tab groups.
-· Saved Tab Groups: Create named collections of tabs, save the current tab into a group, and reopen tabs or the whole group later—even after closing them.
-· Tab Snoozing: Close a tab but schedule it to automatically reopen later using Chrome's Alarms API.
+**A lightweight Chrome extension built to cure your tab hoarding.**
 
-INSTALLATION (Local Development)
+Find duplicates · Save sessions · Group tabs · Snooze for later
 
-Since this extension is currently distributed as an unpacked extension, follow these steps to install it:
+![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4?logo=googlechrome&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?logo=javascript&logoColor=black)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
+![CSS](https://img.shields.io/badge/CSS-1572B6?logo=css&logoColor=white)
 
-1. Download or Clone this repository to your local machine.
-2. Open Google Chrome and navigate to chrome://extensions/.
-3. Toggle Developer mode ON in the top-right corner.
-4. Click the Load unpacked button in the top-left corner.
-5. Select the tab-manager folder (the folder containing manifest.json).
-6. Pin the extension to your toolbar by clicking the puzzle piece icon 🧩 and selecting the pin next to TabWrangler.
+</div>
 
-HOW TO USE
+---
 
-Click the TabWrangler icon in your Chrome toolbar to open the popup.
+## Features
 
-· Duplicates Tab: Click "Scan for duplicates". Review the list of redundant tabs, then click "Close them" to clean up.
-· Sessions Tab: Type a name into the input (e.g., "Weekend Reading") and hit the save icon. You can restore or delete saved sessions from the list below.
-· Groups Tab: Click "Group tabs by domain" to instantly tidy up a messy window. (Requires 2+ tabs from the same website).
-  To keep tabs for later, create a saved group, choose it, and click "Save current tab". Use "Open" on a saved tab or "Open all" on a group to restore them.
-· Snooze Tab: Put your current active tab to sleep. Choose a timeframe from the dropdown and click "Snooze Tab". It will reappear automatically.
+| | Feature | What it does |
+|---|---|---|
+|  | **Duplicate Killer** | Finds duplicate tabs across your windows and closes the extras in one click |
+|  | **Workspace Sessions** | Saves all open tabs as a named session and restores them in a new window |
+|  | **Auto-Grouping** | Groups tabs in the current window by domain using native Chrome tab groups |
+|  | **Saved Tab Groups** | Keeps named collections of tabs you can reopen or close at any time |
+|  | **Tab Snoozing** | Closes the current tab and reopens it after 1 min, 5 min, 30 min, 1 hour or 1 day |
 
-TECH STACK
+## Installation
 
-· Manifest V3 (Chrome Extension architecture)
-· Vanilla HTML/CSS/JS (No heavy frameworks, fast loading)
-· Chrome APIs used:
-· chrome.tabs (reading, creating, removing, and updating tabs)
-· chrome.tabGroups (native tab grouping)
-· chrome.storage.local (saving sessions and snoozed tabs)
-· chrome.alarms (waking up snoozed tabs accurately)
+TabWrangler is currently loaded as an unpacked extension.
+ 
+1.  Clone the repository:
+ ```bash
+   git clone https://github.com/boaz205-lab/tabwrangler.git
+ ```
+2.  Open `chrome://extensions/` in Chrome.
+3.  Turn on **Developer mode** (top right).
+4.  Click **Load unpacked** and select the `tabwrangler` folder (the one containing `manifest.json`).
+5.  Open the extensions menu and pin **TabWrangler**.
+
+## How to Use
+
+Click the TabWrangler icon in your toolbar, then pick a tab:
+
+- **Duplicates:** Click **Scan for duplicates**, review the list, then **Close them**.
+- **Sessions:** Name your workspace and click the save icon. Restore or delete it from the list.
+- **Groups:** Click **Group tabs by domain** (needs 2+ tabs from the same site). To keep tabs for later, create a saved group and click **Save current tab**. Use **Open**, **Open all**, **Close tabs** or **Delete** to manage it.
+- **Snooze:** Choose a time and click **Snooze Tab**. Use **Wake** to bring it back early.
+
+## Permissions
+
+| Permission | Why it's needed |
+|---|---|
+| `tabs` | Read, open and close tabs |
+| `tabGroups` | Name and colour tab groups |
+| `storage` | Save sessions, groups and snoozed tabs locally |
+| `alarms` | Wake snoozed tabs on time |
+
+## Project Structure
+
+```text
+tabwrangler/
+├── icons/                  # Extension icons
+├── test/
+│   └── background.test.cjs # Snooze alarm tests
+├── background.js           # Service worker
+├── manifest.json
+├── popup.html
+├── popup.css
+└── popup.js
+```
+
+## Running Tests
+
+With Node.js installed:
+
+```bash
+node --test test/background.test.cjs
+```
